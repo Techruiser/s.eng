@@ -1,0 +1,48 @@
+#include "Buffer.h"
+#include <glad/glad.h>
+#include <iostream>
+
+void checkGLError(const char *file, int line) {
+  GLenum error;
+
+  while ((error = glGetError()) != GL_NO_ERROR) {
+    std::cerr << "[OpenGL Error] "
+              << "Code: " << error << " | File: " << file << " | Line: " << line
+              << std::endl;
+  }
+}
+
+#define SENG_GL_CHECK() checkGLError(__FILE__, __LINE__)
+
+GLenum toGLBufferType(SENG_BufferType bf) {
+  switch (bf) {
+  case SENG_BufferType::StaticDraw:
+    return GL_STATIC_DRAW;
+  case SENG_BufferType::DynamicDraw:
+    return GL_DYNAMIC_DRAW;
+  case SENG_BufferType::StreamDraw:
+    return GL_STREAM_DRAW;
+  };
+
+  return 0;
+};
+
+/* vbo */
+
+VBO::VBO() {
+  glGenBuffers(1, &id);
+  SENG_GL_CHECK();
+}
+
+void VBO::bind() {
+  glBindBuffer(1, id);
+  SENG_GL_CHECK();
+}
+
+void VBO::setData(size_t size, const void *data, SENG_BufferType btype) {
+  glBufferData(GL_ARRAY_BUFFER, size, data, toGLBufferType(btype));
+  SENG_GL_CHECK();
+}
+
+/* raii */
+VBO::~VBO() { glDeleteBuffers(1, &id); }
